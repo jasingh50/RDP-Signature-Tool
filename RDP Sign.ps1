@@ -3,14 +3,12 @@ Add-Type -AssemblyName System.Drawing
 
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
-# ===== FORM =====
 $form = New-Object System.Windows.Forms.Form
 $form.Text = "RDP Signing Tool"
 $form.Size = New-Object System.Drawing.Size(700,400)
 $form.StartPosition = "CenterScreen"
 $form.AutoScaleMode = "Dpi"
 
-# ===== FILE SELECTION =====
 $labelFile = New-Object System.Windows.Forms.Label
 $labelFile.Text = "Select RDP File(s):"
 $labelFile.Location = "10,20"
@@ -36,7 +34,6 @@ $btnBrowse.Add_Click({
     }
 })
 
-# ===== CERT DROPDOWN =====
 $labelCert = New-Object System.Windows.Forms.Label
 $labelCert.Text = "Select Certificate:"
 $labelCert.Location = "10,60"
@@ -47,7 +44,6 @@ $comboCert.Location = "150,58"
 $comboCert.Size = "500,20"
 $form.Controls.Add($comboCert)
 
-# ===== LOAD CERTS =====
 $allCerts = Get-ChildItem Cert:\CurrentUser\My, Cert:\LocalMachine\My |
 Where-Object { $_.HasPrivateKey }
 
@@ -68,14 +64,13 @@ if ($comboCert.Items.Count -gt 0) {
     $comboCert.Items.Add("No certificates found")
 }
 
-# ===== SIGN BUTTON =====
 $btnSign = New-Object System.Windows.Forms.Button
 $btnSign.Text = "Sign Selected"
 $btnSign.Size = "120,30"
 $btnSign.Location = "280,100"
 $form.Controls.Add($btnSign)
 
-# ===== OUTPUT BOX =====
+
 $outputBox = New-Object System.Windows.Forms.TextBox
 $outputBox.Multiline = $true
 $outputBox.ScrollBars = "Vertical"
@@ -83,7 +78,7 @@ $outputBox.Location = "10,150"
 $outputBox.Size = "660,200"
 $form.Controls.Add($outputBox)
 
-# ===== SIGN LOGIC =====
+
 $btnSign.Add_Click({
 
     $files = $textFile.Text -split "; "
@@ -97,12 +92,11 @@ $btnSign.Add_Click({
         $outputBox.AppendText("No valid certificate selected`r`n")
         return
     }
-
-    # Extract thumbprint
+    
     $selected = $comboCert.SelectedItem.ToString()
     $thumb = ($selected -split "\|")[1].Trim()
 
-    # ===== GET SCRIPT DIRECTORY (ROBUST) =====
+    
     if ($PSScriptRoot) {
         $scriptDir = $PSScriptRoot
     } elseif ($MyInvocation.MyCommand.Path) {
@@ -142,6 +136,4 @@ $btnSign.Add_Click({
 
     $outputBox.AppendText("--------------------------------`r`nDone.`r`n")
 })
-
-# ===== SHOW FORM =====
 [void]$form.ShowDialog()
